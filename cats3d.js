@@ -299,7 +299,21 @@ function getToastTexture() {
   return tex;
 }
 
-function getZzzTexture() {
+function getZzzTexture() {function getAoTexture() {
+  if (textureCache.has('ao')) return textureCache.get('ao');
+  const cv = document.createElement('canvas');
+  cv.width = 64;
+  cv.height = 64;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 6, 32, 32, 30);
+  g.addColorStop(0, 'rgba(38, 22, 14, 0.36)');
+  g.addColorStop(1, 'rgba(38, 22, 14, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv);
+  textureCache.set('ao', tex);
+  return tex;
+}
   if (textureCache.has('zzz')) return textureCache.get('zzz');
   const cv = document.createElement('canvas');
   cv.width = 128;
@@ -336,12 +350,8 @@ function createBodyMaterial(breed) {
         metalness: 0.0,
         clearcoat: 1.0,
         clearcoatRoughness: 0.08,
-        transmission: 0.42,
-        thickness: 0.9,
-        ior: 1.38,
         transparent: true,
-        opacity: 0.94,
-        attenuationColor: new THREE.Color('#FF4B84'),
+        opacity: 0.88,
         attenuationDistance: 1.4
       });
     case 'matcha':
