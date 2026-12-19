@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JELLY CATS 3D — Squishy Mochi &amp; Gummy Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="viewport" aria-label="Jelly Cats 3D">
+    <canvas id="sceneCanvas"></canvas>
+
+    <!-- ================================================================ -->
+    <!-- LIVE INTERACTIVE 3D TITLE SCREEN OVERLAY                         -->
+    <!-- ================================================================ -->
+    <section id="titleScreen" class="title-screen" aria-label="Title Screen">
+      <div class="title-brand">
+        <span class="title-badge">v2.0 &bull; 3D OVERHAUL</span>
+        <h1 class="title-logo">JELLY CATS <span>3D</span></h1>
+        <p class="title-tag">10 Squishy Mochi &amp; Gummy Cats &bull; 100 Cozy Levels &bull; 10 Worlds</p>
+      </div>
+      <div class="title-actions">
+        <button id="playBtn" class="clay-btn clay-primary title-play-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>
+          <span id="playBtnLabel">Play</span>
+        </button>
+        <div class="title-sub-row">
+          <button id="titleMapBtn" class="clay-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3zM9 3v15M15 6v15"/></svg>
+            <span>World Map</span>
+          </button>
+          <button id="titleDexBtn" class="clay-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5c-2.6 0-4.6 1.8-4.4 3.8.2 1.4 1.5 2.2 2.9 2 .6-.1 1-.3 1.5-.3s.9.2 1.5.3c1.4.2 2.7-.6 2.9-2 .2-2-1.8-3.8-4.4-3.8z"/><circle cx="7.8" cy="9.2" r="1.9"/><circle cx="12" cy="7.5" r="2"/><circle cx="16.2" cy="9.2" r="1.9"/></svg>
+            <span>3D Cat-dex</span>
+          </button>
+          <button id="titleSettingsBtn" class="clay-btn icon-pill" type="button" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MINIMAL FROSTED-GLASS GAMEPLAY HUD                               -->
+    <!-- ================================================================ -->
+    <header id="gameHud" class="hud-bar hidden">
+      <div class="hud-cluster">
+        <button id="homeBtn" class="glass-pill icon-btn" type="button" title="Home" aria-label="Home">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        </button>
+
+        <div class="glass-pill level-cluster">
+          <button id="prevLvBtn" class="tiny-arrow" type="button" aria-label="Previous Level">&lsaquo;</button>
+          <button id="openMapBtn" class="lv-label-btn" type="button" title="Open 100-Level World Map">
+            <span id="hudLvText" class="lv-main">Lv 1/100</span>
+            <span id="hudLvName" class="lv-sub">Espresso Nap</span>
+          </button>
+          <button id="nextLvBtn" class="tiny-arrow" type="button" aria-label="Next Level">&rsaquo;</button>
+        </div>
+
+        <div class="glass-pill star-meter" title="Total Stars Earned">
+          <span class="star-icon">&#9733;</span>
+          <span id="hudStarsText">0/300</span>
+        </div>
+      </div>
+
+      <div class="hud-cluster">
+        <button id="camToggleBtn" class="glass-pill" type="button" title="Toggle 3D Diorama / Top-Down View">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span id="camLabel">3D View</span>
+        </button>
+
+        <button id="hintBtn" class="glass-pill hint-pill" type="button" title="Progressive Locked Hint (H)">
+          <svg class="hint-ring" viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="ring-bg" cx="18" cy="18" r="15.5"/>
+            <circle id="hintRingFill" class="ring-fg" cx="18" cy="18" r="15.5"/>
+          </svg>
+          <svg class="hint-bulb" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.3 1.4 1.5 2.4h4.6c.2-1 .8-1.8 1.5-2.4A6 6 0 0 0 12 3z"/>
+          </svg>
+          <span id="hintLabel">Hint</span>
+        </button>
+
+        <button id="resetBtn" class="glass-pill icon-btn" type="button" title="Reset Level" aria-label="Reset Level">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+
+        <button id="audioBtn" class="glass-pill icon-btn" type="button" title="Toggle Audio" aria-label="Toggle Audio">
+          <svg id="audioOnSvg" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg id="audioOffSvg" class="hidden" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Floating Rotate Pill (shown while dragging — essential for mobile!) -->
+    <button id="rotateFloatBtn" class="rotate-float-btn hidden" type="button" aria-label="Rotate dragged cat 90 degrees clockwise">
+      &#8635; Rotate
+    </button>
+
+    <!-- Subtle bottom key tip -->
+    <div id="footerTip" class="footer-tip hidden">
+      Drag 3D cats onto the rug &bull; <strong>Right-click</strong>, <strong>R</strong>, <strong>Space</strong>, or <strong>Double-tap</strong> to rotate &bull; Boop sleeping cats!
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- 10-CHAPTER / 100-LEVEL WORLD MAP MODAL                           -->
+    <!-- ================================================================ -->
+    <section id="worldMapModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-label="World Map">
+      <div class="modal-sheet map-sheet">
+        <div class="modal-head">
+          <div>
+            <h2>100-Level World Map</h2>
+            <p id="mapStarSummary" class="modal-sub">0 / 300 Stars &bull; 0 / 100 Levels Cleared</p>
+          </div>
+          <button id="closeMapBtn" class="modal-x" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div id="chapterTabs" class="chapter-tabs"></div>
+        <div id="chapterGridWrap" class="chapter-grid-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- INTERACTIVE 360° 3D CAT-DEX MODAL                                -->
+    <!-- ================================================================ -->
+    <section id="catDexModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-label="3D Cat-dex">
+      <div class="modal-sheet dex-sheet">
+        <div class="modal-head">
+          <div>
+            <h2>3D Cat-dex</h2>
+            <p class="modal-sub">Drag to orbit 360&deg; &bull; Click any cat to boop &amp; squish!</p>
+          </div>
+          <button id="closeDexBtn" class="modal-x" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="dex-body">
+          <div class="dex-stage-wrap">
+            <canvas id="dexCanvas"></canvas>
+            <button id="dexBoopBtn" class="clay-btn dex-boop-btn" type="button">Boop!</button>
+          </div>
+          <div class="dex-info">
+            <div class="dex-meta">
+              <span id="dexBadge" class="dex-chip">1&times;1</span>
+              <span id="dexMaterial" class="dex-chip chip-soft">Translucent Pink Jelly</span>
+            </div>
+            <h3 id="dexName">Strawberry Gummy Cat</h3>
+            <p id="dexBio">A wiggly berry gumdrop sprinkled with tiny white seeds.</p>
+            <div id="dexList" class="dex-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SETTINGS MODAL                                                   -->
+    <!-- ================================================================ -->
+    <section id="settingsModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="modal-sheet settings-sheet">
+        <div class="modal-head">
+          <h2>Settings</h2>
+          <button id="closeSettingsBtn" class="modal-x" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Sound Effects (SFX)</span>
+            <input id="toggleSfx" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Lo-Fi Kalimba Music</span>
+            <input id="toggleMusic" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Top-Down Precision Camera</span>
+            <input id="toggleTopDown" type="checkbox" />
+          </label>
+          <button id="resetProgressBtn" class="clay-btn danger-btn" type="button">Reset Saved Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- STAGE 2 FULL SOLUTION CONFIRMATION MODAL                         -->
+    <!-- ================================================================ -->
+    <section id="solutionConfirmModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-label="Confirm Solution">
+      <div class="modal-sheet confirm-sheet">
+        <div class="modal-head">
+          <h2>Reveal Full 3D Solution?</h2>
+          <button id="cancelSolBtn" class="modal-x" type="button" aria-label="Cancel">&times;</button>
+        </div>
+        <p class="confirm-text">
+          Stage 2 displays a translucent 3D ghost solution for every cat on this rug. Completing this level with Stage 2 caps your reward at <strong>1 Star</strong>.
+        </p>
+        <div class="confirm-actions">
+          <button id="cancelSolBtn2" class="clay-btn" type="button">Keep Trying</button>
+          <button id="confirmSolBtn" class="clay-btn clay-primary" type="button">Show 3D Solution</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- EXPLOSIVE 3D WIN CELEBRATION BANNER                              -->
+    <!-- ================================================================ -->
+    <section id="winBanner" class="win-banner hidden" aria-live="assertive" aria-label="Level Complete">
+      <div class="win-sheet">
+        <h2 id="winTitle">Purr-fect!</h2>
+        <div id="winStars" class="win-stars"></div>
+        <p id="winSub">Every squishy 3D cat fits just right.</p>
+        <div class="win-btns">
+          <button id="winReplayBtn" class="clay-btn" type="button">Replay</button>
+          <button id="winNextBtn" class="clay-btn clay-primary" type="button">Next Level &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- HIDDEN ?dev=1 100-LEVEL VALIDATOR PANEL                          -->
+    <!-- ================================================================ -->
+    <aside id="devPanel" class="dev-panel hidden" aria-label="Dev Level Validator">
+      <div class="dev-head">
+        <span><span class="dev-tag">DEV</span> 100-Level Solver</span>
+        <span id="devStat" class="dev-stat">Checking...</span>
+        <button id="devFoldBtn" class="dev-fold" type="button">_</button>
+      </div>
+      <div id="devBody" class="dev-body">
+        <div class="dev-btns">
+          <button id="devRunBtn" type="button">Re-verify All</button>
+          <button id="devCopyBtn" class="accent" type="button">Copy Level JSON</button>
+        </div>
+        <textarea id="devJsonBox" class="hidden" readonly spellcheck="false"></textarea>
+        <div id="devTable" class="dev-table"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="levels.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
