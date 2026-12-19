@@ -254,7 +254,7 @@ function buildRugTexture(cfg) {
       ctx.arc(sx, sy, r * 0.65, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else {
+  } else {    
     // Boho diamond chain
     ctx.lineWidth = 3.5;
     for (let y = 26; y < 512; y += 54) {
@@ -393,7 +393,8 @@ export class Environment3D {
   constructor(scene) {
     this.scene = scene;
     this.mood = MOOD_CONFIGS.morning;
-
+this.confGeo = new THREE.BoxGeometry(0.18, 0.03, 0.11);
+this.heartGeo = new THREE.OctahedronGeometry(0.13, 1);
     // Lights
     this.hemi = new THREE.HemisphereLight(0xfff7e8, 0xd9a87e, 1.05);
     scene.add(this.hemi);
@@ -830,9 +831,6 @@ export class Environment3D {
   // Explosive 3D pastel confetti & 3D heart win celebration burst!
   spawnWinBurst(cols, rows) {
     const colors = [0xff8eb0, 0xffd166, 0x8ad8f8, 0xa8e09e, 0xcab0ff, 0xffb380, 0xfff8e6];
-    const confGeo = new THREE.BoxGeometry(0.18, 0.03, 0.11);
-    const heartGeo = new THREE.OctahedronGeometry(0.13, 1);
-
     for (let i = 0; i < 64; i++) {
       const isHeart = i % 3 === 0;
       const mat = new THREE.MeshStandardMaterial({
@@ -841,7 +839,7 @@ export class Environment3D {
         emissive: colors[i % colors.length],
         emissiveIntensity: 0.22
       });
-      const m = new THREE.Mesh(isHeart ? heartGeo : confGeo, mat);
+      const m = new THREE.Mesh(isHeart ? this.heartGeo : this.confGeo, mat);
       if (isHeart) m.scale.set(1.1, 1.0, 0.55);
       m.position.set(
         (Math.random() - 0.5) * cols * 0.9,
@@ -866,8 +864,9 @@ export class Environment3D {
 
   clearFx() {
     while (this.fxGroup.children.length > 0) {
-      const ch = this.fxGroup.children.pop();
-      disposeObject3D(ch);
+const ch = this.fxGroup.children[0];
+this.fxGroup.remove(ch);
+ch.material?.dispose();
     }
     this.fxParticles = [];
   }
@@ -934,7 +933,7 @@ export class Environment3D {
       p.life += dt;
       if (p.life >= p.maxLife) {
         this.fxGroup.remove(p.mesh);
-        disposeObject3D(p.mesh);
+       if (p.life >= p.maxLife)
         this.fxParticles.splice(i, 1);
         continue;
       }
