@@ -47,13 +47,17 @@ export class SoundEngine {
     return this.ctx;
   }
 
-  setMuted(m) {
-    this.muted = !!m;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.04);
-    }
-    if (!this.muted && this.musicEnabled && !this.musicTimer) {
-      this.startMusic();
+setMuted(m) {
+  this.muted = !!m;
+  if (this.masterGain && this.ctx) {
+    this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.04);
+  }
+  if (this.muted) {
+    this.stopMusic();
+  } else if (this.musicEnabled && !this.musicTimer) {
+    this.startMusic();
+  }
+}
     }
   }
 
